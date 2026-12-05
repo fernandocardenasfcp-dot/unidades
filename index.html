@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PTL | PDA v5</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<style>
+:root{
+  --bg:#060B14;--panel:#0F1626;--panel2:#151D30;--line:#1E293B;
+  --text:#FFFFFF;--muted:#8E9BAE;--cyan:#38BDF8;--green:#10B981;
+  --orange:#FF6600;--purple:#8B5CF6;--amber:#F59E0B;--red:#EF4444;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;-webkit-font-smoothing:antialiased;
+}
+.startup{
+  background:#090E17;border-bottom:3px solid var(--orange);
+  padding:10px 14px;color:var(--cyan);font-size:11px;font-weight:900;
+  letter-spacing:1px;text-transform:uppercase;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.net-badge{font-size:11px;font-weight:800;color:var(--green)}
+.net-badge.off{color:var(--red)}
+.nav{
+  display:flex;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:0 12px;gap:18px;
+}
+.nav button{
+  border:0;background:transparent;color:var(--muted);padding:11px 6px;
+  border-bottom:3px solid transparent;text-transform:uppercase;
+  font-size:12px;font-weight:900;cursor:pointer;
+}
+.nav button.active{color:#fff;border-bottom-color:var(--orange)}
+.main{max-width:620px;margin:auto;padding:10px}
+.tab{display:none}.tab.active{display:block}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:12px;margin-bottom:10px;
+}
+.panel h3{
+  margin:0 0 8px;color:var(--cyan);font-size:12px;font-weight:900;
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.btn{
+  width:100%;border:0;border-radius:10px;padding:13px 14px;
+  font-size:13px;font-weight:900;text-transform:uppercase;
+  cursor:pointer;background:var(--cyan);color:#000;
+}
+.btn:active{transform:scale(.98)}
+.btn.green{background:var(--green);color:#000}
+.btn.warn{background:var(--orange);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn.purple{background:var(--purple);color:#fff}
+.btn.alt{background:var(--panel2);color:#fff;border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:11px;width:auto}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi-row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+
+.mode-card{
+  background:var(--panel2);border:2px solid var(--line);border-radius:10px;
+  padding:12px 8px;color:#fff;cursor:pointer;text-align:center;
+}
+.mode-card strong{display:block;font-size:13px;font-weight:900;text-transform:uppercase}
+.mode-card.selected.ciega{border-color:var(--cyan);background:#0d2236;color:var(--cyan)}
+.mode-card.selected.stock{border-color:var(--purple);background:#1c1338;color:#c4b5fd}
+
+.sector-btn{
+  background:var(--panel2);border:2px solid var(--line);border-radius:10px;
+  padding:16px 6px;color:#fff;font-size:15px;font-weight:900;
+  text-transform:uppercase;cursor:pointer;text-align:center;
+}
+.sector-btn:active{border-color:var(--green);background:#10291f;color:var(--green)}
+
+.kpi{
+  background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+  padding:8px 4px;text-align:center;
+}
+.kpi b{display:block;font-size:9px;color:var(--muted);text-transform:uppercase}
+.kpi strong{display:block;font-size:16px;font-weight:900;margin-top:2px;color:#fff}
+.kpi.green strong{color:var(--green)}
+.kpi.cyan strong{color:var(--cyan)}
+.kpi.purple strong{color:var(--purple)}
+.kpi.amber strong{color:var(--amber)}
+
+.scan-input{
+  width:100%;background:#060B14;color:#fff;border:2px solid var(--cyan);
+  border-radius:10px;padding:13px;font-size:18px;font-weight:800;outline:none;
+}
+.scan-input:focus{box-shadow:0 0 0 3px rgba(56,189,248,.22)}
+
+.ubi-banner{
+  background:linear-gradient(145deg,#0F1626,#10291f);
+  border:2px solid var(--green);border-radius:12px;padding:10px 14px;
+  margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
+}
+.ubi-banner .code{font-size:24px;font-weight:900;color:var(--green)}
+.ubi-banner .sub{font-size:11px;color:var(--muted);font-weight:700}
+.ubi-banner .cnt{text-align:right}
+.ubi-banner .cnt strong{font-size:28px;color:#fff;line-height:1}
+.ubi-banner .cnt span{display:block;font-size:10px;color:var(--muted)}
+
+/* BLOQUE CONFIRMACIÓN RÁPIDA 1 SKU */
+.single-sku-box{
+  background:linear-gradient(145deg,#131c31,#1a1438);
+  border:2px solid var(--purple);border-radius:12px;padding:12px;margin-bottom:10px;
+}
+.single-sku-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.single-sku-code{font-size:18px;font-weight:900;color:#fff;font-family:Consolas,monospace}
+.single-sku-desc{font-size:11.5px;color:var(--cyan);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qty-stepper{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;margin-bottom:10px}
+.qty-btn{
+  height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+  color:#fff;font-size:22px;font-weight:900;cursor:pointer;
+}
+.qty-input{
+  height:46px;width:100%;text-align:center;background:#060B14;color:var(--green);
+  border:2px solid var(--green);border-radius:10px;font-size:24px;font-weight:900;outline:none;
+}
+
+.stock-guide{
+  background:#11192c;border:1px solid var(--line);border-radius:10px;
+  padding:8px 10px;margin-bottom:10px;
+}
+.sg-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);
+}
+.sg-row:last-child{border-bottom:0}
+.sg-badge{padding:2px 7px;border-radius:6px;font-weight:900;font-size:11px}
+.sg-ok{background:rgba(16,185,129,.2);color:var(--green)}
+.sg-miss{background:rgba(245,158,11,.2);color:var(--amber)}
+.sg-over{background:rgba(239,68,68,.25);color:var(--red)}
+
+.feedback{
+  padding:8px 10px;border-radius:8px;font-weight:700;font-size:12px;
+  margin-top:8px;display:none;
+}
+.feedback.ok{display:block;background:rgba(16,185,129,.15);border:1px solid var(--green);color:var(--green)}
+.feedback.warn{display:block;background:rgba(245,158,11,.15);border:1px solid var(--amber);color:var(--amber)}
+.feedback.bad{display:block;background:rgba(239,68,68,.15);border:1px solid var(--red);color:var(--red)}
+
+.box-list{max-height:190px;overflow-y:auto}
+.box-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:7px 9px;background:var(--panel2);border-radius:8px;margin-bottom:5px;
+}
+.box-item.inc{border-left:3px solid var(--amber)}
+.box-item .prod{font-size:13px;font-weight:900;color:#fff}
+.box-item .meta{font-size:10.5px;color:var(--muted)}
+.box-item .del{
+  background:rgba(239,68,68,.15);color:var(--red);border:1px solid var(--red);
+  border-radius:6px;padding:4px 8px;font-weight:900;cursor:pointer;font-size:11px;
+}
+
+.field{margin-bottom:8px}
+.field label{display:block;font-size:10.5px;color:var(--muted);font-weight:800;margin-bottom:4px;text-transform:uppercase}
+.field input{
+  width:100%;background:var(--panel2);color:#fff;border:1px solid var(--line);
+  border-radius:8px;padding:9px;font-size:12.5px;
+}
+.status-txt{font-size:11.5px;color:var(--muted);margin-top:6px;white-space:pre-line}
+.status-txt.ok{color:var(--green)}.status-txt.bad{color:var(--red)}
+
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.84);display:none;
+  align-items:center;justify-content:center;padding:14px;z-index:50;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--panel);border:2px solid var(--line);border-radius:14px;
+  padding:16px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;
+}
+.modal h2{margin:0 0 8px;font-size:16px;font-weight:900;text-transform:uppercase}
+.modal.alert-modal{border-color:var(--amber)}.modal.alert-modal h2{color:var(--amber)}
+.modal.confirm-modal{border-color:var(--cyan)}.modal.confirm-modal h2{color:var(--cyan)}
+.modal.diff-modal{border-color:var(--orange)}.modal.diff-modal h2{color:var(--orange)}
+
+.diff-box{border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;max-height:175px;overflow-y:auto}
+.diff-box.miss{background:rgba(245,158,11,.1);border:1px solid var(--amber)}
+.diff-box.over{background:rgba(239,68,68,.12);border:1px solid var(--red)}
+.diff-line{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;gap:8px}
+.big-num{font-size:42px;font-weight:900;color:var(--green);text-align:center;margin:6px 0;line-height:1}
+.mode-tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:900;margin-left:6px}
+.mode-tag.ciega{background:rgba(56,189,248,.18);color:var(--cyan)}
+.mode-tag.stock{background:rgba(139,92,246,.25);color:#c4b5fd}
+.hidden{display:none !important}
+</style>
+<script>
+window.switchTab = function(tabId, btnEl) {
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+  var navBtns = document.querySelectorAll('.nav button');
+  for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
+  var target = document.getElementById(tabId);
+  if (target) target.classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+};
+</script>
+</head>
+<body>
+
+<div class="startup">
+  <span>⚙ PTL PDA</span>
+  <span class="net-badge" id="netBadge">● ONLINE</span>
+</div>
+
+<nav class="nav">
+  <button type="button" class="active" data-tab="tabCaptura" onclick="switchTab('tabCaptura', this)">CAPTURA</button>
+  <button type="button" data-tab="tabConfig" onclick="switchTab('tabConfig', this)">DATOS CLOUD</button>
+</nav>
+
+<main class="main">
+  <!-- ================= TAB 1: CAPTURA ================= -->
+  <section class="tab active" id="tabCaptura">
+    <div id="viewIdle">
+      <div class="panel">
+        <button type="button" class="btn green" id="btnStartFlow" style="padding:16px;font-size:15px">▶ INICIAR CAPTURA</button>
+
+        <div id="startWizard" class="hidden" style="margin-top:12px">
+          <div class="grid-2" style="margin-bottom:10px">
+            <div class="mode-card ciega selected" id="cardModeCiega" onclick="selectCaptureMode('CIEGA')">
+              <strong>🕶 CIEGA</strong>
+            </div>
+            <div class="mode-card stock" id="cardModeStock" onclick="selectCaptureMode('CON_STOCK')">
+              <strong>📊 CON STOCK</strong>
+            </div>
+          </div>
+          <div class="grid-3">
+            <button type="button" class="sector-btn" data-sector="L1">L1</button>
+            <button type="button" class="sector-btn" data-sector="L2">L2</button>
+            <button type="button" class="sector-btn" data-sector="WH">WH</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="kpi-row-4">
+          <div class="kpi cyan"><b>UBIC.</b><strong id="kpiUbiCount">0</strong></div>
+          <div class="kpi green"><b>UXC</b><strong id="kpiUxcCount">0</strong></div>
+          <div class="kpi purple"><b>STOCK</b><strong id="kpiStockCount">0</strong></div>
+          <div class="kpi amber"><b>COLA</b><strong id="kpiQueueCount">0</strong></div>
+        </div>
+        <button type="button" class="btn alt sm" id="btnQuickSync" style="width:100%">🔄 SINCRONIZAR DESDE DRIVE</button>
+        <div id="idleSyncMsg" class="status-txt"></div>
+      </div>
+    </div>
+
+    <!-- VISTA ACTIVA -->
+    <div id="viewActive" class="hidden">
+      <div class="panel" style="padding:9px 12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong id="lblSector" style="font-size:16px;color:var(--cyan)">L1</strong>
+            <span id="lblModeBadge" class="mode-tag ciega">CIEGA</span>
+          </div>
+          <strong id="lblTotals" style="font-size:14px;color:var(--muted)">0 ubic · 0 cj</strong>
+          <button type="button" class="btn warn sm" id="btnFinishCapture">■ FIN</button>
+        </div>
+      </div>
+
+      <div id="stepLocation" class="panel">
+        <h3>UBICACIÓN</h3>
+        <input type="text" id="inputLocation" class="scan-input" placeholder="Escanear ubicación..." autocomplete="off">
+        <div id="locFeedback" class="feedback"></div>
+      </div>
+
+      <div id="stepBoxes" class="hidden">
+        <div class="ubi-banner">
+          <div>
+            <div class="sub" id="lblAlmacen">ALM: ---</div>
+            <div class="code" id="lblCurrentUbi">P2514</div>
+          </div>
+          <div class="cnt">
+            <strong id="lblPalletBoxes">0</strong>
+            <span id="lblPalletExpected">CAJAS</span>
+          </div>
+        </div>
+
+        <!-- OPCIÓN RÁPIDA: SOLO CONFIRMAR CANTIDAD CUANDO HAY 1 SOLO SKU EN STOCK -->
+        <div id="singleSkuQuickBox" class="single-sku-box hidden">
+          <div class="single-sku-head">
+            <span style="font-size:10.5px;font-weight:900;color:#c4b5fd;text-transform:uppercase">⚡ UBICACIÓN DE 1 SOLO SKU</span>
+            <span id="singleSkuUxcBadge" style="font-size:11px;font-weight:800;color:var(--green)">UXC: 0</span>
+          </div>
+          <div class="single-sku-code" id="singleSkuCode">---</div>
+          <div class="single-sku-desc" id="singleSkuDesc"></div>
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn" id="btnQtyMinus">−</button>
+            <input type="number" id="inputSingleSkuQty" class="qty-input" min="0" step="1" value="1">
+            <button type="button" class="qty-btn" id="btnQtyPlus">+</button>
+          </div>
+          <button type="button" class="btn purple" id="btnConfirmSingleSkuQty">✔ CONFIRMAR CANTIDAD Y SEGUIR</button>
+        </div>
+
+        <!-- GUÍA EN VIVO MULTI-SKU (MODO CON STOCK) -->
+        <div id="stockGuidePanel" class="stock-guide hidden">
+          <div id="stockGuideList"></div>
+        </div>
+
+        <div class="panel">
+          <h3>ESCANEAR CAJA (1 A 1)</h3>
+          <input type="text" id="inputBox" class="scan-input" placeholder="Leer código de barras..." autocomplete="off">
+          <div id="boxFeedback" class="feedback"></div>
+          <div class="grid-2" style="margin-top:10px">
+            <button type="button" class="btn alt" id="btnCancelUbi">← CAMBIAR UBIC.</button>
+            <button type="button" class="btn green" id="btnNextLocation">GUARDAR PALLET ➔</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>LECTURAS (<span id="lblReadCount">0</span>)</h3>
+          <div id="boxList" class="box-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: DATOS CLOUD ================= -->
+  <section class="tab" id="tabConfig">
+    <div class="panel">
+      <h3>ACTUALIZAR MAESTROS EN DRIVE</h3>
+      <div class="field">
+        <label>STOCK ACTUALIZADO (.XLSX)</label>
+        <input type="file" id="fileStock" accept=".xlsx,.xls,.csv">
+      </div>
+      <button type="button" class="btn purple sm" id="btnUploadStock" style="width:100%;margin-bottom:10px">☁ SUBIR STOCK ACTUALIZADO</button>
+
+      <div class="field">
+        <label>UXC DIARIO (.XLSX)</label>
+        <input type="file" id="fileUxc" accept=".xlsx,.xls,.csv">
+      </div>
+      <button type="button" class="btn sm" id="btnUploadUxc" style="width:100%;margin-bottom:10px">☁ SUBIR UXC</button>
+
+      <div class="field">
+        <label>UBICACIONES (.XLSX)</label>
+        <input type="file" id="fileUbi" accept=".xlsx,.xls,.csv">
+      </div>
+      <button type="button" class="btn alt sm" id="btnUploadUbi" style="width:100%">☁ SUBIR UBICACIONES</button>
+      <div id="uploadStatus" class="status-txt"></div>
+    </div>
+
+    <div class="panel">
+      <h3>CONEXIÓN Y COLA OFFLINE</h3>
+      <div class="field">
+        <label>URL APPS SCRIPT</label>
+        <input type="text" id="apiUrl" value="https://script.google.com/macros/s/AKfycbzwfFeAuTouTDrlVSrp7hvTl9yreBLGvoLz7woCaNjfhgo-vLN_vHPkKCRZ3NHKvpQ/exec">
+      </div>
+      <div class="grid-2" style="margin-bottom:10px">
+        <button type="button" class="btn sm" id="btnSaveApi" style="width:100%">GUARDAR URL</button>
+        <button type="button" class="btn alt sm" id="btnSyncMasters" style="width:100%">SINCRONIZAR</button>
+      </div>
+      <div id="apiStatus" class="status-txt"></div>
+      <div id="queueList" class="status-txt" style="margin-top:8px">Cola vacía.</div>
+      <button type="button" class="btn warn sm" id="btnRetryQueue" style="width:100%;margin-top:8px">SUBIR PENDIENTES</button>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL INCIDENCIA -->
+<div class="modal-bg" id="modalIncidence">
+  <div class="modal alert-modal">
+    <h2 id="incTitle">⚠ NO ENCONTRADO</h2>
+    <p id="incDesc" style="color:var(--muted);margin:0 0 10px;font-size:12.5px"></p>
+    <div class="field">
+      <label>CORREGIR:</label>
+      <input type="text" id="incInput" class="scan-input" style="font-size:16px;padding:10px">
+    </div>
+    <div class="grid-2" style="margin-top:10px">
+      <button type="button" class="btn" id="btnIncRetry">VALIDAR</button>
+      <button type="button" class="btn warn" id="btnIncForce">DEJAR INCIDENCIA</button>
+    </div>
+    <button type="button" class="btn alt sm" id="btnIncCancel" style="width:100%;margin-top:8px">CANCELAR</button>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMACIÓN PALLET -->
+<div class="modal-bg" id="modalConfirmPallet">
+  <div class="modal confirm-modal">
+    <h2>CONFIRMAR PALLET</h2>
+    <div style="text-align:center;color:var(--muted);font-size:13px" id="confUbiLabel">P2514</div>
+    <div class="big-num" id="confBoxCount">0</div>
+    <div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:10px" id="confUnitCount">CAJAS</div>
+    <div id="confPalletDiffHint" class="hidden" style="margin-bottom:10px;padding:8px;border-radius:8px;background:rgba(245,158,11,.12);border:1px solid var(--amber);font-size:12px;color:var(--amber);text-align:center"></div>
+
+    <div id="confMainActions" class="grid-2">
+      <button type="button" class="btn green" id="btnConfOk">✔ OK</button>
+      <button type="button" class="btn red" id="btnConfNoOk">✕ NO OK</button>
+    </div>
+
+    <div id="confNoOkActions" class="hidden" style="margin-top:10px">
+      <div class="grid-2">
+        <button type="button" class="btn alt" id="btnConfManual">✎ EDITAR</button>
+        <button type="button" class="btn red" id="btnConfRescan">↺ VACIAR PALLET</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DIFERENCIAS AL CERRAR -->
+<div class="modal-bg" id="modalFinishDiffs">
+  <div class="modal diff-modal">
+    <h2>⚠ DIFERENCIAS VS STOCK</h2>
+    <div id="diffStepMissing" class="hidden">
+      <div class="diff-box miss">
+        <b style="color:var(--amber);display:block;margin-bottom:6px">FALTANTES (<span id="cntMissingBoxes">0</span> CJ)</b>
+        <div id="listMissingItems"></div>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn alt" onclick="closeFinishDiffModal()">VOLVER</button>
+        <button type="button" class="btn warn" id="btnConfirmMissing">CONFIRMAR ➔</button>
+      </div>
+    </div>
+
+    <div id="diffStepSurplus" class="hidden">
+      <div class="diff-box over">
+        <b style="color:var(--red);display:block;margin-bottom:6px">SOBRANTES (<span id="cntSurplusBoxes">0</span> CJ)</b>
+        <div id="listSurplusItems"></div>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn alt" onclick="closeFinishDiffModal()">VOLVER</button>
+        <button type="button" class="btn red" id="btnConfirmSurplus">CONFIRMAR Y SUBIR ✔</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzwfFeAuTouTDrlVSrp7hvTl9yreBLGvoLz7woCaNjfhgo-vLN_vHPkKCRZ3NHKvpQ/exec';
+const $ = function(id) { return document.getElementById(id); };
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function pickVal(obj, keys, fallback) {
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    if (obj && obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k];
+  }
+  return fallback;
+}
+
+let API_URL = lsGet('ptl_api_url') || DEFAULT_API;
+let ubicacionesMap = {};
+let uxcMap = {};
+let stockMap = {};
+let descMap = {};
+
+let selectedMode = 'CON_STOCK';
+let activeCapture = null;
+let currentPallet = null;
+let pendingIncidence = null;
+let pendingDiffReport = null;
+let audioCtx = null;
+
+function beep(type) {
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type !== 'err') {
+      osc.frequency.value = 1100; osc.type = 'sine';
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+    } else {
+      osc.frequency.value = 260; osc.type = 'sawtooth';
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.35);
+    }
+  } catch (e) {}
+}
+
+function gzipToBase64(obj) {
+  const bytes = pako.gzip(JSON.stringify(obj));
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+function base64ToGunzip(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(pako.ungzip(bytes, { to: 'string' }));
+}
+
+async function callApi(action, payload) {
+  payload = payload || {};
+  const bodyObj = Object.assign({ action: action }, payload);
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(bodyObj)
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'Error Cloud');
+  return json;
+}
+
+window.selectCaptureMode = function(mode) {
+  selectedMode = mode;
+  $('cardModeCiega').classList.toggle('selected', mode === 'CIEGA');
+  $('cardModeStock').classList.toggle('selected', mode === 'CON_STOCK');
+};
+
+function saveSessionLocal() {
+  lsSet('ptl_active_capture', JSON.stringify(activeCapture));
+  lsSet('ptl_current_pallet', JSON.stringify(currentPallet));
+}
+
+function loadLocalData() {
+  try { ubicacionesMap = JSON.parse(lsGet('ptl_master_ubi') || '{}'); } catch (e) { ubicacionesMap = {}; }
+  try { uxcMap = JSON.parse(lsGet('ptl_master_uxc') || '{}'); } catch (e) { uxcMap = {}; }
+  try { stockMap = JSON.parse(lsGet('ptl_master_stock') || '{}'); } catch (e) { stockMap = {}; }
+  try { descMap = JSON.parse(lsGet('ptl_master_desc') || '{}'); } catch (e) { descMap = {}; }
+  try { activeCapture = JSON.parse(lsGet('ptl_active_capture') || 'null'); } catch (e) { activeCapture = null; }
+  try { currentPallet = JSON.parse(lsGet('ptl_current_pallet') || 'null'); } catch (e) { currentPallet = null; }
+
+  window.selectCaptureMode(Object.keys(stockMap).length > 0 ? 'CON_STOCK' : 'CIEGA');
+  updateMasterKPIs();
+  renderQueue();
+  renderCaptureUI();
+
+  if (navigator.onLine) syncMastersFromDrive('idleSyncMsg', true);
+}
+
+function getOfflineQueue() {
+  try { return JSON.parse(lsGet('ptl_offline_queue') || '[]'); } catch (e) { return []; }
+}
+function saveOfflineQueue(q) {
+  lsSet('ptl_offline_queue', JSON.stringify(q));
+  updateMasterKPIs();
+  renderQueue();
+}
+
+function updateMasterKPIs() {
+  $('kpiUbiCount').textContent = Object.keys(ubicacionesMap).length.toLocaleString('es-CL');
+  $('kpiUxcCount').textContent = Object.keys(uxcMap).length.toLocaleString('es-CL');
+  $('kpiStockCount').textContent = Object.keys(stockMap).length.toLocaleString('es-CL');
+  $('kpiQueueCount').textContent = getOfflineQueue().length;
+}
+
+function findUxcInBarcode(raw) {
+  const clean = String(raw || '').trim();
+  if (!clean) return null;
+  const digitRuns = clean.match(/\d+/g) || [];
+  let candidate56 = null, candidate8 = null, candidateOther = null;
+
+  for (let rIdx = 0; rIdx < digitRuns.length; rIdx++) {
+    const run = digitRuns[rIdx];
+    if (run.length >= 8) {
+      for (let i = 0; i <= run.length - 8; i++) {
+        const sub8 = run.slice(i, i + 8);
+        if (uxcMap[sub8] !== undefined) {
+          if (sub8[0] === '5' || sub8[0] === '6') {
+            candidate56 = { producto: sub8, uxc: uxcMap[sub8] };
+            break;
+          } else if (!candidate8) {
+            candidate8 = { producto: sub8, uxc: uxcMap[sub8] };
+          }
+        }
+      }
+    }
+    if (candidate56) break;
+    if (!candidateOther && uxcMap[run] !== undefined) {
+      candidateOther = { producto: run, uxc: uxcMap[run] };
+    }
+  }
+  return candidate56 || candidate8 || candidateOther;
+}
+
+function getStockSnapshotForUbi(ubiCode) {
+  const entry = stockMap[ubiCode];
+  if (!entry || !entry.p) return {};
+  const snap = {};
+  Object.keys(entry.p).forEach(function(prod) {
+    const arr = entry.p[prod];
+    snap[prod] = {
+      cajas: arr[0] || 0,
+      ctd: arr[1] || 0,
+      tipoStock: arr[2] || '',
+      descripcion: descMap[prod] || ''
+    };
+  });
+  return snap;
+}
+
+function startCapture(sector) {
+  const now = new Date();
+  activeCapture = {
+    id: 'CAP_' + now.getTime(),
+    fecha: now.toISOString().slice(0, 10),
+    horaInicio: now.toTimeString().slice(0, 8),
+    horaFin: null,
+    sector: sector,
+    modoCaptura: selectedMode,
+    ubicaciones: []
+  };
+  currentPallet = null;
+  saveSessionLocal();
+  renderCaptureUI();
+  focusInput('inputLocation');
+}
+
+function handleLocationScan(rawVal, forceIncidence) {
+  const code = String(rawVal || '').trim().toUpperCase();
+  if (!code) return;
+
+  let almacen = ubicacionesMap[code];
+  if (almacen === undefined && stockMap[code] && stockMap[code].a !== undefined) {
+    almacen = stockMap[code].a;
+  }
+
+  if (almacen !== undefined || forceIncidence) {
+    beep('ok');
+    const snap = getStockSnapshotForUbi(code);
+    currentPallet = {
+      ubicacion: code,
+      tipoAlmacen: almacen !== undefined ? almacen : 'INCIDENCIA',
+      incidenciaUbicacion: almacen === undefined,
+      stockInicio: snap,
+      cajas: []
+    };
+    $('inputLocation').value = '';
+
+    // Pre-cargar cantidad sugerida si la ubicación tiene exactamente 1 SKU en el stock actualizado
+    const skusInStock = Object.keys(snap);
+    if (skusInStock.length === 1) {
+      const onlySku = skusInStock[0];
+      $('inputSingleSkuQty').value = snap[onlySku].cajas || 1;
+    }
+
+    saveSessionLocal();
+    renderCaptureUI();
+    focusInput('inputBox');
+  } else {
+    beep('err');
+    openIncidenceModal('ubicacion', code);
+  }
+}
+
+// CONFIRMACIÓN RÁPIDA DE CANTIDAD CUANDO LA UBICACIÓN TIENE 1 SOLO SKU EN STOCK ACTUALIZADO
+function confirmSingleSkuQuantity() {
+  if (!currentPallet) return;
+  const st = currentPallet.stockInicio || {};
+  const skus = Object.keys(st);
+  if (skus.length !== 1) return;
+
+  const sku = skus[0];
+  const qty = Math.max(0, Math.round(Number($('inputSingleSkuQty').value) || 0));
+  const uxc = uxcMap[sku] || 0;
+  const desc = descMap[sku] || st[sku].descripcion || '';
+  const tStock = st[sku].tipoStock || '';
+  const horaNow = new Date().toTimeString().slice(0, 8);
+
+  const generatedBoxes = [];
+  for (let i = 0; i < qty; i++) {
+    generatedBoxes.push({
+      _uid: 'BX_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+      raw: 'CONF_CANTIDAD_' + sku,
+      producto: sku,
+      descripcion: desc,
+      uxc: uxc,
+      tipoStock: tStock,
+      incidencia: false,
+      abastecida: false,
+      estado: 'DISPONIBLE',
+      hora: horaNow
+    });
+  }
+
+  currentPallet.cajas = generatedBoxes;
+  beep('ok');
+  openConfirmPallet();
+}
+
+function handleBoxScan(rawVal, forceIncidence) {
+  const raw = String(rawVal || '').trim();
+  if (!raw || !currentPallet) return;
+
+  const match = findUxcInBarcode(raw);
+  if (match || forceIncidence) {
+    beep('ok');
+    const prod = match ? match.producto : 'SIN_UXC';
+    const desc = descMap[prod] || '';
+    const stProd = (currentPallet.stockInicio && currentPallet.stockInicio[prod]) ? currentPallet.stockInicio[prod] : null;
+    const tipoSt = stProd ? (stProd.tipoStock || '') : '';
+
+    const item = {
+      _uid: 'BX_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      raw: raw,
+      producto: prod,
+      descripcion: desc,
+      uxc: match ? match.uxc : 0,
+      tipoStock: tipoSt,
+      incidencia: !match,
+      abastecida: false,
+      estado: 'DISPONIBLE',
+      hora: new Date().toTimeString().slice(0, 8)
+    };
+    currentPallet.cajas.unshift(item);
+    $('inputBox').value = '';
+
+    let fbMsg = match ? ('✔ ' + item.producto + ' (' + item.uxc + ' UN)') : ('⚠ INCIDENCIA (' + raw + ')');
+    let fbType = match ? 'ok' : 'warn';
+
+    if (activeCapture.modoCaptura === 'CON_STOCK' && match) {
+      const expBoxes = stProd ? (stProd.cajas || 0) : 0;
+      const scannedNow = currentPallet.cajas.filter(function(c) { return c.producto === prod; }).length;
+      if (expBoxes === 0) { fbMsg += ' · NO EN STOCK'; fbType = 'warn'; }
+      else if (scannedNow > expBoxes) { fbMsg += ' · SOBRA (' + scannedNow + '/' + expBoxes + ')'; fbType = 'warn'; }
+    }
+
+    showFeedback('boxFeedback', fbMsg, fbType);
+    saveSessionLocal();
+    renderPalletUI();
+    focusInput('inputBox');
+  } else {
+    beep('err');
+    openIncidenceModal('caja', raw);
+  }
+}
+
+window.deleteBox = function(idx) {
+  if (!currentPallet) return;
+  currentPallet.cajas.splice(idx, 1);
+  saveSessionLocal();
+  renderPalletUI();
+  focusInput('inputBox');
+};
+
+function openIncidenceModal(type, raw) {
+  pendingIncidence = { type: type, raw: raw };
+  $('incTitle').textContent = type === 'ubicacion' ? '⚠ UBICACIÓN NO EXISTE' : '⚠ SKU SIN UXC';
+  $('incDesc').textContent = 'Código leído: ' + raw;
+  $('incInput').value = raw;
+  $('modalIncidence').classList.add('open');
+  setTimeout(function() { $('incInput').focus(); }, 80);
+}
+
+function closeIncidenceModal() {
+  $('modalIncidence').classList.remove('open');
+  pendingIncidence = null;
+  focusInput(currentPallet ? 'inputBox' : 'inputLocation');
+}
+
+function computeUbicacionDiffs(u) {
+  const expectedMap = u.stockInicio || {};
+  const scannedBySku = {};
+  (u.cajas || []).forEach(function(c) {
+    scannedBySku[c.producto] = (scannedBySku[c.producto] || 0) + 1;
+  });
+
+  const allSkusObj = {};
+  Object.keys(expectedMap).forEach(function(k) { allSkusObj[k] = true; });
+  Object.keys(scannedBySku).forEach(function(k) { allSkusObj[k] = true; });
+
+  const diffs = [];
+  Object.keys(allSkusObj).forEach(function(sku) {
+    const expObj = expectedMap[sku] || {};
+    const exp = expObj.cajas || 0;
+    const ctd = expObj.ctd || 0;
+    const tipoStock = expObj.tipoStock || '';
+    const desc = expObj.descripcion || descMap[sku] || '';
+    const scn = scannedBySku[sku] || 0;
+    const delta = scn - exp;
+    if (delta !== 0) {
+      diffs.push({
+        ubicacion: u.ubicacion,
+        tipoAlmacen: u.tipoAlmacen,
+        producto: sku,
+        descripcion: desc,
+        uxc: uxcMap[sku] || 0,
+        tipoStock: tipoStock,
+        ctdStockInicio: ctd,
+        cajasStockInicio: exp,
+        cajasEscaneadas: scn,
+        diferenciaCajas: delta,
+        tipoDiferencia: delta < 0 ? 'FALTANTE' : 'SOBRANTE',
+        estadoRevision: 'PENDIENTE'
+      });
+    }
+  });
+  return diffs;
+}
+
+function openConfirmPallet() {
+  if (!currentPallet) return;
+  const totalBoxes = currentPallet.cajas.length;
+  const totalUnits = currentPallet.cajas.reduce(function(s, c) { return s + (c.uxc || 0); }, 0);
+  $('confUbiLabel').textContent = currentPallet.ubicacion + ' · ALM ' + currentPallet.tipoAlmacen;
+  $('confBoxCount').textContent = totalBoxes;
+  $('confUnitCount').textContent = 'CAJAS (' + totalUnits.toLocaleString('es-CL') + ' UN)';
+
+  const hintEl = $('confPalletDiffHint');
+  if (activeCapture.modoCaptura === 'CON_STOCK') {
+    const pDiffs = computeUbicacionDiffs(currentPallet);
+    if (pDiffs.length > 0) {
+      const miss = pDiffs.filter(function(d) { return d.diferenciaCajas < 0; }).reduce(function(s, d) { return s + Math.abs(d.diferenciaCajas); }, 0);
+      const over = pDiffs.filter(function(d) { return d.diferenciaCajas > 0; }).reduce(function(s, d) { return s + d.diferenciaCajas; }, 0);
+      hintEl.textContent = 'Faltan: ' + miss + ' cj | Sobran: ' + over + ' cj';
+      hintEl.classList.remove('hidden');
+    } else {
+      hintEl.textContent = '✔ Cuadra con Stock';
+      hintEl.classList.remove('hidden');
+    }
+  } else {
+    hintEl.classList.add('hidden');
+  }
+
+  $('confMainActions').classList.remove('hidden');
+  $('confNoOkActions').classList.add('hidden');
+  $('modalConfirmPallet').classList.add('open');
+}
+
+function confirmPalletOk() {
+  if (currentPallet) {
+    const idx = activeCapture.ubicaciones.findIndex(function(x) { return x.ubicacion === currentPallet.ubicacion; });
+    if (idx >= 0) activeCapture.ubicaciones[idx] = currentPallet;
+    else activeCapture.ubicaciones.push(currentPallet);
+    currentPallet = null;
+    saveSessionLocal();
+  }
+  $('modalConfirmPallet').classList.remove('open');
+  renderCaptureUI();
+  focusInput('inputLocation');
+}
+
+async function initiateFinishCapture() {
+  if (!activeCapture) return;
+  if (currentPallet && currentPallet.cajas.length > 0) {
+    if (confirm('¿Incluir ' + currentPallet.cajas.length + ' cajas de ' + currentPallet.ubicacion + '?')) {
+      const idx = activeCapture.ubicaciones.findIndex(function(x) { return x.ubicacion === currentPallet.ubicacion; });
+      if (idx >= 0) activeCapture.ubicaciones[idx] = currentPallet;
+      else activeCapture.ubicaciones.push(currentPallet);
+      currentPallet = null;
+      saveSessionLocal();
+    }
+  }
+  if (activeCapture.ubicaciones.length === 0) {
+    if (!confirm('Sin ubicaciones guardadas. ¿Cancelar captura?')) return;
+    activeCapture = null; currentPallet = null;
+    saveSessionLocal(); renderCaptureUI(); return;
+  }
+
+  if (activeCapture.modoCaptura === 'CON_STOCK') {
+    const allDiffs = [];
+    activeCapture.ubicaciones.forEach(function(u) {
+      const d = computeUbicacionDiffs(u);
+      for (let i = 0; i < d.length; i++) allDiffs.push(d[i]);
+    });
+    const missingList = allDiffs.filter(function(d) { return d.diferenciaCajas < 0; });
+    const surplusList = allDiffs.filter(function(d) { return d.diferenciaCajas > 0; });
+
+    pendingDiffReport = { allDiffs: allDiffs, missingList: missingList, surplusList: surplusList };
+
+    if (missingList.length > 0) { beep('err'); showMissingAlertStep(); return; }
+    if (surplusList.length > 0) { beep('err'); showSurplusAlertStep(); return; }
+  }
+
+  await executeUploadCapture([]);
+}
+
+function showMissingAlertStep() {
+  const missingList = pendingDiffReport.missingList;
+  $('cntMissingBoxes').textContent = missingList.reduce(function(s, d) { return s + Math.abs(d.diferenciaCajas); }, 0);
+  $('listMissingItems').innerHTML = missingList.map(function(d) {
+    return '<div class="diff-line"><span><b>' + d.ubicacion + '</b> · ' + d.producto + '</span><strong style="color:var(--amber)">-' + Math.abs(d.diferenciaCajas) + ' cj</strong></div>';
+  }).join('');
+  $('diffStepMissing').classList.remove('hidden');
+  $('diffStepSurplus').classList.add('hidden');
+  $('modalFinishDiffs').classList.add('open');
+}
+
+function showSurplusAlertStep() {
+  const surplusList = pendingDiffReport.surplusList;
+  $('cntSurplusBoxes').textContent = surplusList.reduce(function(s, d) { return s + d.diferenciaCajas; }, 0);
+  $('listSurplusItems').innerHTML = surplusList.map(function(d) {
+    return '<div class="diff-line"><span><b>' + d.ubicacion + '</b> · ' + d.producto + '</span><strong style="color:var(--red)">+' + d.diferenciaCajas + ' cj</strong></div>';
+  }).join('');
+  $('diffStepMissing').classList.add('hidden');
+  $('diffStepSurplus').classList.remove('hidden');
+  $('modalFinishDiffs').classList.add('open');
+}
+
+window.closeFinishDiffModal = function() {
+  $('modalFinishDiffs').classList.remove('open');
+  renderCaptureUI();
+};
+
+async function executeUploadCapture(diffItems) {
+  diffItems = diffItems || [];
+  const now = new Date();
+  activeCapture.horaFin = now.toTimeString().slice(0, 8);
+
+  let totalCajas = 0, totalUnidades = 0, totalIncidencias = 0;
+  activeCapture.ubicaciones.forEach(function(u) {
+    if (u.incidenciaUbicacion) totalIncidencias++;
+    u.cajas.forEach(function(c) {
+      totalCajas++;
+      totalUnidades += (c.uxc || 0);
+      if (c.incidencia) totalIncidencias++;
+    });
+  });
+
+  const faltantesCajas = diffItems.filter(function(d) { return d.diferenciaCajas < 0; }).reduce(function(s, d) { return s + Math.abs(d.diferenciaCajas); }, 0);
+  const sobrantesCajas = diffItems.filter(function(d) { return d.diferenciaCajas > 0; }).reduce(function(s, d) { return s + d.diferenciaCajas; }, 0);
+
+  activeCapture.diferenciasDetectadas = diffItems;
+  activeCapture.resumen = {
+    totalUbicaciones: activeCapture.ubicaciones.length,
+    totalCajas: totalCajas,
+    totalUnidades: totalUnidades,
+    totalIncidencias: totalIncidencias,
+    faltantesCajas: faltantesCajas,
+    sobrantesCajas: sobrantesCajas
+  };
+
+  const stamp = now.toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const modePrefix = activeCapture.modoCaptura === 'CON_STOCK' ? 'CAPTURA_STK' : 'CAPTURA';
+  const fileName = modePrefix + '_' + stamp + '_' + activeCapture.sector + '.json.gz';
+  const gzBase64 = gzipToBase64(activeCapture);
+
+  let diffPayload = null;
+  if (activeCapture.modoCaptura === 'CON_STOCK' && diffItems.length > 0) {
+    const diffFileName = 'DIFERENCIAS_' + stamp + '_' + activeCapture.sector + '.json.gz';
+    diffPayload = {
+      fileName: diffFileName,
+      gzBase64: gzipToBase64({
+        id: 'DIFF_' + now.getTime(),
+        captureFileName: fileName,
+        fecha: activeCapture.fecha,
+        sector: activeCapture.sector,
+        faltantesCajas: faltantesCajas,
+        sobrantesCajas: sobrantesCajas,
+        items: diffItems
+      }),
+      resumen: { totalUbicaciones: activeCapture.ubicaciones.length, totalCajas: diffItems.length }
+    };
+  }
+
+  try {
+    await callApi('saveCapture', { fileName: fileName, gzBase64: gzBase64, summary: activeCapture.resumen });
+    if (diffPayload) await callApi('saveCapture', diffPayload);
+    beep('ok');
+    alert('✔ Subida OK (' + activeCapture.resumen.totalUbicaciones + ' ubic · ' + totalCajas + ' cj)');
+  } catch (e) {
+    beep('err');
+    const q = getOfflineQueue();
+    q.push({ fileName: fileName, gzBase64: gzBase64, createdAt: now.toISOString(), resumen: activeCapture.resumen });
+    if (diffPayload) q.push({ fileName: diffPayload.fileName, gzBase64: diffPayload.gzBase64, createdAt: now.toISOString(), resumen: diffPayload.resumen });
+    saveOfflineQueue(q);
+    alert('⚠ Guardada en Cola Offline.');
+  }
+
+  activeCapture = null; currentPallet = null; pendingDiffReport = null;
+  saveSessionLocal(); renderCaptureUI();
+}
+
+function renderCaptureUI() {
+  if (!activeCapture) {
+    $('viewIdle').classList.remove('hidden');
+    $('viewActive').classList.add('hidden');
+    $('startWizard').classList.add('hidden');
+    return;
+  }
+  $('viewIdle').classList.add('hidden');
+  $('viewActive').classList.remove('hidden');
+
+  $('lblSector').textContent = activeCapture.sector;
+  const mb = $('lblModeBadge');
+  mb.textContent = activeCapture.modoCaptura === 'CON_STOCK' ? 'STOCK' : 'CIEGA';
+  mb.className = 'mode-tag ' + (activeCapture.modoCaptura === 'CON_STOCK' ? 'stock' : 'ciega');
+
+  const ubiDone = activeCapture.ubicaciones.length;
+  const boxesDone = activeCapture.ubicaciones.reduce(function(s, u) { return s + u.cajas.length; }, 0) + (currentPallet ? currentPallet.cajas.length : 0);
+  $('lblTotals').textContent = ubiDone + ' ubic · ' + boxesDone + ' cj';
+
+  if (!currentPallet) {
+    $('stepLocation').classList.remove('hidden');
+    $('stepBoxes').classList.add('hidden');
+  } else {
+    $('stepLocation').classList.add('hidden');
+    $('stepBoxes').classList.remove('hidden');
+    renderPalletUI();
+  }
+}
+
+function renderPalletUI() {
+  if (!currentPallet) return;
+  $('lblCurrentUbi').textContent = currentPallet.ubicacion;
+  $('lblAlmacen').textContent = 'ALM: ' + currentPallet.tipoAlmacen;
+  $('lblPalletBoxes').textContent = currentPallet.cajas.length;
+  $('lblReadCount').textContent = currentPallet.cajas.length;
+
+  const boxesDone = activeCapture.ubicaciones.reduce(function(s, u) { return s + u.cajas.length; }, 0) + currentPallet.cajas.length;
+  $('lblTotals').textContent = activeCapture.ubicaciones.length + ' ubic · ' + boxesDone + ' cj';
+
+  const st = currentPallet.stockInicio || {};
+  const stSkus = Object.keys(st);
+
+  // Mostrar bloque rápido si la ubicación tiene exactamente 1 SKU según el stock actualizado
+  const singleBox = $('singleSkuQuickBox');
+  if (stSkus.length === 1) {
+    const onlySku = stSkus[0];
+    const uxcVal = uxcMap[onlySku] || 0;
+    singleBox.classList.remove('hidden');
+    $('singleSkuCode').textContent = 'SKU ' + onlySku + (st[onlySku].tipoStock ? ' [' + st[onlySku].tipoStock + ']' : '');
+    $('singleSkuDesc').textContent = descMap[onlySku] || st[onlySku].descripcion || '';
+    $('singleSkuUxcBadge').textContent = 'Stock: ' + st[onlySku].cajas + ' CJ · UXC ' + uxcVal;
+  } else {
+    singleBox.classList.add('hidden');
+  }
+
+  // Guía multi-SKU en modo CON_STOCK
+  const guidePanel = $('stockGuidePanel');
+  if (activeCapture.modoCaptura === 'CON_STOCK' && stSkus.length !== 1) {
+    guidePanel.classList.remove('hidden');
+    const expTotal = stSkus.reduce(function(s, k) { return s + (st[k].cajas || 0); }, 0);
+    $('lblPalletExpected').textContent = 'DE ' + expTotal + ' CJ';
+
+    const scannedCounts = {};
+    currentPallet.cajas.forEach(function(c) { scannedCounts[c.producto] = (scannedCounts[c.producto] || 0) + 1; });
+    const allSkusObj = {};
+    stSkus.forEach(function(k) { allSkusObj[k] = true; });
+    Object.keys(scannedCounts).forEach(function(k) { allSkusObj[k] = true; });
+    const allSkus = Object.keys(allSkusObj);
+
+    $('stockGuideList').innerHTML = allSkus.length === 0
+      ? '<div style="font-size:11.5px;color:var(--muted)">Sin stock registrado en SAP/EWM</div>'
+      : allSkus.map(function(sku) {
+          const exp = st[sku] ? (st[sku].cajas || 0) : 0;
+          const scn = scannedCounts[sku] || 0;
+          const cls = scn === exp ? 'sg-ok' : scn < exp ? 'sg-miss' : 'sg-over';
+          return '<div class="sg-row"><b>' + sku + '</b><span class="sg-badge ' + cls + '">' + scn + ' / ' + exp + ' CJ</span></div>';
+        }).join('');
+  } else {
+    guidePanel.classList.add('hidden');
+    $('lblPalletExpected').textContent = stSkus.length === 1 ? ('STOCK: ' + st[stSkus[0]].cajas + ' CJ') : 'CAJAS';
+  }
+
+  $('boxList').innerHTML = currentPallet.cajas.slice(0, 80).map(function(c, i) {
+    return '<div class="box-item ' + (c.incidencia ? 'inc' : '') + '">' +
+      '<div>' +
+        '<div class="prod">' + c.producto + ' · ' + c.uxc + ' UN</div>' +
+        '<div class="meta">' + c.hora + ' · ' + c.raw.slice(0, 22) + '</div>' +
+      '</div>' +
+      '<button type="button" class="del" onclick="deleteBox(' + i + ')">✕</button>' +
+    '</div>';
+  }).join('') || '<div class="status-txt">Sin lecturas.</div>';
+}
+
+function renderQueue() {
+  const q = getOfflineQueue();
+  $('queueList').textContent = q.length ? (q.length + ' capturas en cola offline.') : 'Cola vacía.';
+}
+
+function showFeedback(id, text, cls) {
+  const el = $(id);
+  el.className = 'feedback ' + cls;
+  el.textContent = text;
+}
+
+function focusInput(id) {
+  setTimeout(function() { const el = $(id); if (el) el.focus(); }, 60);
+}
+
+async function uploadMasterExcel(kind, fileInputId) {
+  const file = $(fileInputId).files[0];
+  if (!file) return setStatus('uploadStatus', 'Selecciona un archivo.', true);
+  setStatus('uploadStatus', 'Procesando ' + file.name + '...');
+
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+
+    if (kind === 'ubicaciones') {
+      const map = {};
+      rows.forEach(function(r) {
+        const ubi = String(pickVal(r, ['Ubicación', 'Ubicacion'], '')).trim().toUpperCase();
+        const alm = String(pickVal(r, ['Tipo almacén', 'Tipo almacen'], '')).trim();
+        if (ubi) map[ubi] = alm;
+      });
+      await callApi('saveMaster', { kind: 'ubicaciones', gzBase64: gzipToBase64(map), count: Object.keys(map).length, fileName: file.name });
+      ubicacionesMap = map; lsSet('ptl_master_ubi', JSON.stringify(map));
+      updateMasterKPIs();
+      setStatus('uploadStatus', '✔ Ubicaciones subidas (' + Object.keys(map).length.toLocaleString('es-CL') + ').');
+    } else if (kind === 'uxc') {
+      const map = {};
+      rows.forEach(function(r) {
+        const prod = String(pickVal(r, ['Producto'], '')).trim();
+        const num = Number(pickVal(r, ['Numerador'], 0)) || 0;
+        if (prod) map[prod] = num;
+      });
+      await callApi('saveMaster', { kind: 'uxc', gzBase64: gzipToBase64(map), count: Object.keys(map).length, fileName: file.name });
+      uxcMap = map; lsSet('ptl_master_uxc', JSON.stringify(map));
+      updateMasterKPIs();
+      setStatus('uploadStatus', '✔ UXC subido (' + Object.keys(map).length.toLocaleString('es-CL') + ').');
+    } else if (kind === 'stock') {
+      if (Object.keys(uxcMap).length === 0) throw new Error('Sincroniza o sube UXC primero.');
+      const tempUbi = {}, tempDesc = {};
+      rows.forEach(function(r) {
+        const ubi = String(pickVal(r, ['Ubicación', 'Ubicacion'], '')).trim().toUpperCase();
+        const prod = String(pickVal(r, ['Producto'], '')).trim();
+        const ctd = Number(pickVal(r, ['Ctd.', 'Ctd', 'Cantidad'], 0)) || 0;
+        if (!ubi || !prod || ctd <= 0) return;
+
+        const alm = String(pickVal(r, ['Tipo almacén', 'Tipo almacen'], '')).trim();
+        const desc = String(pickVal(r, ['Descripción producto', 'Descripcion producto'], '')).trim();
+        const tStock = String(pickVal(r, ['Tipo de stock'], '')).trim();
+        if (desc && !tempDesc[prod]) tempDesc[prod] = desc;
+
+        const uxc = uxcMap[prod] || 0;
+        const cajasFila = uxc > 0 ? Math.ceil(ctd / uxc) : 1;
+
+        if (!tempUbi[ubi]) tempUbi[ubi] = { a: alm, p: {} };
+        if (!tempUbi[ubi].p[prod]) tempUbi[ubi].p[prod] = { cajas: 0, ctd: 0, tipos: {} };
+        tempUbi[ubi].p[prod].cajas += cajasFila;
+        tempUbi[ubi].p[prod].ctd += ctd;
+        if (tStock) tempUbi[ubi].p[prod].tipos[tStock] = true;
+      });
+
+      const compactUbi = {};
+      Object.keys(tempUbi).forEach(function(u) {
+        compactUbi[u] = { a: tempUbi[u].a, p: {} };
+        Object.keys(tempUbi[u].p).forEach(function(pr) {
+          const val = tempUbi[u].p[pr];
+          compactUbi[u].p[pr] = [val.cajas, val.ctd, Object.keys(val.tipos).sort().join(',')];
+        });
+      });
+
+      const payload = { updatedAt: new Date().toISOString(), fileName: file.name, u: compactUbi, d: tempDesc };
+      await callApi('saveCapture', {
+        fileName: 'MAESTRO_STOCK_ACTIVO.json.gz',
+        gzBase64: gzipToBase64(payload),
+        summary: { ubicacionesConStock: Object.keys(compactUbi).length }
+      });
+
+      stockMap = compactUbi;
+      descMap = Object.assign({}, descMap, tempDesc);
+      lsSet('ptl_master_stock', JSON.stringify(stockMap));
+      lsSet('ptl_master_desc', JSON.stringify(descMap));
+      updateMasterKPIs();
+      setStatus('uploadStatus', '✔ Stock Actualizado en Drive (' + Object.keys(compactUbi).length.toLocaleString('es-CL') + ' ubic.).');
+    }
+  } catch (e) {
+    setStatus('uploadStatus', 'Error: ' + e.message, true);
+  }
+}
+
+async function syncMastersFromDrive(statusId, silent) {
+  if (!silent) setStatus(statusId, 'Sincronizando...');
+  try {
+    const res = await callApi('getMasters');
+    if (res.ubicacionesGz) { ubicacionesMap = base64ToGunzip(res.ubicacionesGz); lsSet('ptl_master_ubi', JSON.stringify(ubicacionesMap)); }
+    if (res.uxcGz) { uxcMap = base64ToGunzip(res.uxcGz); lsSet('ptl_master_uxc', JSON.stringify(uxcMap)); }
+
+    const listRes = await callApi('listCaptures');
+    const stockFile = (listRes.captures || []).find(function(f) { return f.name === 'MAESTRO_STOCK_ACTIVO.json.gz'; });
+    if (stockFile) {
+      const stDetail = await callApi('getCapture', { fileId: stockFile.id });
+      if (stDetail.gzBase64) {
+        const parsed = base64ToGunzip(stDetail.gzBase64);
+        stockMap = parsed.u || {};
+        descMap = parsed.d || {};
+        lsSet('ptl_master_stock', JSON.stringify(stockMap));
+        lsSet('ptl_master_desc', JSON.stringify(descMap));
+      }
+    }
+    updateMasterKPIs();
+    setStatus(statusId, '✔ Al día (' + Object.keys(stockMap).length.toLocaleString('es-CL') + ' ubic. con stock).');
+  } catch (e) {
+    if (!silent) setStatus(statusId, 'Error: ' + e.message, true);
+  }
+}
+
+async function retryOfflineQueue() {
+  const q = getOfflineQueue();
+  if (!q.length) return;
+  const rem = [];
+  for (let i = 0; i < q.length; i++) {
+    try { await callApi('saveCapture', { fileName: q[i].fileName, gzBase64: q[i].gzBase64, summary: q[i].resumen }); }
+    catch (e) { rem.push(q[i]); }
+  }
+  saveOfflineQueue(rem);
+  alert(rem.length === 0 ? '✔ Cola subida.' : ('Pendientes: ' + rem.length));
+}
+
+function setStatus(id, txt, isBad) {
+  const el = $(id);
+  if (!el) return;
+  el.className = 'status-txt ' + (isBad ? 'bad' : 'ok');
+  el.textContent = txt;
+}
+
+function updateNetBadge() {
+  const b = $('netBadge');
+  b.textContent = navigator.onLine ? '● ONLINE' : '● OFFLINE';
+  b.className = 'net-badge' + (navigator.onLine ? '' : ' off');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  $('btnStartFlow').onclick = function() { $('startWizard').classList.toggle('hidden'); };
+  document.querySelectorAll('.sector-btn').forEach(function(btn) {
+    btn.onclick = function() { startCapture(btn.getAttribute('data-sector')); };
+  });
+
+  $('inputLocation').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); handleLocationScan(e.target.value, false); }
+  });
+  $('inputBox').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); handleBoxScan(e.target.value, false); }
+  });
+
+  $('btnQtyMinus').onclick = function() {
+    var v = Math.max(0, (Number($('inputSingleSkuQty').value) || 0) - 1);
+    $('inputSingleSkuQty').value = v;
+  };
+  $('btnQtyPlus').onclick = function() {
+    var v = (Number($('inputSingleSkuQty').value) || 0) + 1;
+    $('inputSingleSkuQty').value = v;
+  };
+  $('btnConfirmSingleSkuQty').onclick = confirmSingleSkuQuantity;
+
+  $('btnCancelUbi').onclick = function() {
+    if (currentPallet && currentPallet.cajas.length > 0 && !confirm('¿Descartar lecturas de esta ubicación?')) return;
+    currentPallet = null; saveSessionLocal(); renderCaptureUI(); focusInput('inputLocation');
+  };
+  $('btnNextLocation').onclick = openConfirmPallet;
+  $('btnFinishCapture').onclick = initiateFinishCapture;
+
+  $('btnIncRetry').onclick = function() {
+    const val = $('incInput').value;
+    const type = pendingIncidence ? pendingIncidence.type : '';
+    $('modalIncidence').classList.remove('open'); pendingIncidence = null;
+    if (type === 'ubicacion') handleLocationScan(val, false);
+    else handleBoxScan(val, false);
+  };
+  $('btnIncForce').onclick = function() {
+    const val = $('incInput').value;
+    const type = pendingIncidence ? pendingIncidence.type : '';
+    $('modalIncidence').classList.remove('open'); pendingIncidence = null;
+    if (type === 'ubicacion') handleLocationScan(val, true);
+    else handleBoxScan(val, true);
+  };
+  $('btnIncCancel').onclick = closeIncidenceModal;
+
+  $('btnConfOk').onclick = confirmPalletOk;
+  $('btnConfNoOk').onclick = function() {
+    $('confMainActions').classList.add('hidden');
+    $('confNoOkActions').classList.remove('hidden');
+  };
+  $('btnConfManual').onclick = function() { $('modalConfirmPallet').classList.remove('open'); focusInput('inputBox'); };
+  $('btnConfRescan').onclick = function() {
+    if (currentPallet) { currentPallet.cajas = []; saveSessionLocal(); renderPalletUI(); }
+    $('modalConfirmPallet').classList.remove('open'); focusInput('inputBox');
+  };
+
+  $('btnConfirmMissing').onclick = async function() {
+    if (pendingDiffReport && pendingDiffReport.surplusList.length > 0) { beep('err'); showSurplusAlertStep(); }
+    else { $('modalFinishDiffs').classList.remove('open'); await executeUploadCapture(pendingDiffReport ? pendingDiffReport.allDiffs : []); }
+  };
+  $('btnConfirmSurplus').onclick = async function() {
+    $('modalFinishDiffs').classList.remove('open');
+    await executeUploadCapture(pendingDiffReport ? pendingDiffReport.allDiffs : []);
+  };
+
+  $('apiUrl').value = API_URL;
+  $('btnSaveApi').onclick = function() {
+    API_URL = $('apiUrl').value.trim() || DEFAULT_API;
+    lsSet('ptl_api_url', API_URL);
+    setStatus('apiStatus', '✔ Guardada.');
+  };
+  $('btnSyncMasters').onclick = function() { syncMastersFromDrive('apiStatus', false); };
+  $('btnQuickSync').onclick = function() { syncMastersFromDrive('idleSyncMsg', false); };
+  $('btnUploadUbi').onclick = function() { uploadMasterExcel('ubicaciones', 'fileUbi'); };
+  $('btnUploadUxc').onclick = function() { uploadMasterExcel('uxc', 'fileUxc'); };
+  $('btnUploadStock').onclick = function() { uploadMasterExcel('stock', 'fileStock'); };
+  $('btnRetryQueue').onclick = retryOfflineQueue;
+
+  window.addEventListener('online', updateNetBadge);
+  window.addEventListener('offline', updateNetBadge);
+  updateNetBadge();
+  loadLocalData();
+});
+</script>
+</body>
+</html>
